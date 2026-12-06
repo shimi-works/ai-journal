@@ -187,57 +187,67 @@ button.ghost:hover { background: var(--surface-2); }
 .write input[type="text"]:focus-visible, .write textarea:focus-visible { outline: none; } /* 画面全体が編集領域なので枠は出さない */
 
 /* ===== entry ===== */
-.entry-view .date-line { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
-.entry-view h2 { font-size: 22px; margin-bottom: 8px; }
-.entry-view .badges { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 15px; }
-.badge { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 2px 12px; font-size: 13.5px; }
-.entry-view .weather-line { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
-.entry-view .health-line { font-size: 13px; color: var(--muted); margin-top: -16px; margin-bottom: 24px; }
-.entry-view .body { white-space: pre-wrap; font-size: 16px; }
-/* 日ナビ（前日／翌日エントリへの移動） */
+.entry-view .date-line { font-size: 14px; color: var(--muted); letter-spacing: 0.04em; margin-bottom: 6px; }
+.entry-view h2 { font-size: 26px; font-weight: 800; line-height: 1.35; letter-spacing: 0.01em; margin-bottom: 10px; }
+.entry-view .badges { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 15px; }
+.badge { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 3px 12px; font-size: 13.5px; }
+.entry-view .weather-line { font-size: 13.5px; line-height: 1.6; color: var(--muted); margin-bottom: 26px; }
+.entry-view .health-line { font-size: 13.5px; line-height: 1.6; color: var(--muted); margin-top: -18px; margin-bottom: 26px; }
+.entry-view .body { white-space: pre-wrap; font-size: 16px; line-height: 1.85; }
+/* 日ナビ（前日／翌日エントリへの移動）：ピル型バー＋丸いアクセントボタン */
 .entry-daynav {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid var(--border);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  padding: 6px; margin-bottom: 22px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.35);
 }
-.entry-daynav .daynav-date { flex: 1; text-align: center; font-size: 14px; color: var(--muted); letter-spacing: 0.03em; white-space: nowrap; }
+.entry-daynav .daynav-date { flex: 1; text-align: center; font-size: 15px; font-weight: 700; color: var(--text); letter-spacing: 0.03em; white-space: nowrap; }
 .daynav-btn {
-  background: none; border: 1px solid var(--border); border-radius: 999px;
-  color: var(--muted); font-size: 13px; line-height: 1; padding: 8px 14px; cursor: pointer;
-  transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+  width: 38px; height: 38px; flex: none; border-radius: 50%;
+  background: var(--accent); border: none;
+  color: #0d0f13; font-size: 22px; font-weight: 700; line-height: 1; padding: 0 0 3px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: filter 180ms ease, transform 180ms ease;
 }
-.daynav-btn:hover { color: var(--text); border-color: var(--accent); background: var(--surface); }
-.daynav-btn:disabled { opacity: 0.3; pointer-events: none; }
+.daynav-btn:hover { filter: brightness(1.1); }
+.daynav-btn:active { transform: scale(0.94); }
+.daynav-btn:disabled { opacity: 0.25; pointer-events: none; }
 /* ツイート部の縦タイムライン */
-.tweet-timeline { margin-top: 28px; }
-.tl-item { display: flex; gap: 10px; }
+.tweet-timeline { margin-top: 36px; }
+.tl-item { display: flex; gap: 14px; }
 .tl-time {
-  width: 42px; flex-shrink: 0; text-align: right; padding-top: 11px;
-  font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.4;
+  width: 44px; flex-shrink: 0; text-align: right; padding-top: 13px;
+  font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; line-height: 1.4;
 }
-.tl-rail { display: flex; flex-direction: column; align-items: center; width: 12px; flex-shrink: 0; }
+.tl-rail { display: flex; flex-direction: column; align-items: center; width: 20px; flex-shrink: 0; }
 .tl-dot {
-  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 15px;
-  border: 2px solid var(--accent); background: var(--bg);
+  width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; margin-top: 12px;
+  border: 3px solid var(--accent); background: var(--bg);
 }
-.tl-line { flex: 1; width: 2px; background: var(--border); margin-top: 4px; min-height: 10px; }
+.tl-line { flex: 1; width: 4px; border-radius: 2px; background: var(--accent); margin-top: 5px; min-height: 14px; }
 .tl-item:last-child .tl-line { display: none; }
 .tl-card {
-  flex: 1; min-width: 0; margin-bottom: 12px; padding: 10px 14px;
-  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-  font-size: 14.5px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+  flex: 1; min-width: 0; margin-bottom: 20px; padding: 14px 16px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  font-size: 14.5px; line-height: 1.7; white-space: pre-wrap; word-break: break-word;
 }
 .tl-item:last-child .tl-card { margin-bottom: 0; }
 /* 現在地を記録するバー（日ナビの下） */
-.entry-placebar { display: flex; justify-content: center; margin-bottom: 18px; }
+.entry-placebar { display: flex; justify-content: center; margin-bottom: 22px; }
 .place-record-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  background: none; border: 1px solid var(--border); border-radius: 999px;
-  color: var(--muted); font-size: 13px; padding: 8px 16px; cursor: pointer;
+  background: color-mix(in srgb, var(--accent) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border)); border-radius: 999px;
+  color: var(--text); font-size: 13.5px; font-weight: 600; padding: 10px 18px; cursor: pointer;
   transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
 }
-.place-record-btn:hover { color: var(--text); border-color: var(--accent); background: var(--surface); }
-/* 滞在ノード（places）はドットを塗ってツイートと区別する */
+.place-record-btn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+/* 滞在ノード（places）はドットを塗り、カードをアクセント色で薄くハイライトしてツイートと区別する */
 .tl-item.is-place .tl-dot { background: var(--accent); }
+.tl-item.is-place .tl-card {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 18px; font-weight: 600;
+}
 .tl-card .tl-map { color: var(--accent); font-size: 12.5px; text-decoration: none; white-space: nowrap; margin-left: 6px; }
 .entry-ai { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
 .ai-summary {
@@ -347,9 +357,11 @@ button.ghost:hover { background: var(--surface-2); }
 
 /* ===== ナビ・FAB・toast ===== */
 #nav {
-  position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+  position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
   display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--border);
   border-radius: 999px; padding: 6px; z-index: 10;
+  max-width: calc(100vw - 24px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.55), 0 2px 8px rgba(0,0,0,0.4);
 }
 #nav[hidden] { display: none; }  /* display:flexがhidden属性を上書きしないように */
 #nav button {
@@ -362,7 +374,7 @@ button.ghost:hover { background: var(--surface-2); }
 #nav button .ico { height: 20px; display: flex; align-items: center; }
 #nav button.active { background: var(--surface-2); color: var(--text); }
 #fab {
-  position: fixed; right: calc(50% - 300px + 24px); bottom: 96px; width: 56px; height: 56px;
+  position: fixed; right: calc(50% - 300px + 24px); bottom: 104px; width: 56px; height: 56px;
   border-radius: 50%; border: none; background: var(--accent); color: #0d0f13;
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; z-index: 10; box-shadow: 0 4px 16px rgba(0,0,0,0.4);
@@ -373,14 +385,14 @@ button.ghost:hover { background: var(--surface-2); }
 #fab:hover { filter: brightness(1.1); }
 #fab:active { transform: scale(0.95); }
 #toast {
-  position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 8px);
+  position: fixed; left: 50%; bottom: 104px; transform: translate(-50%, 8px);
   background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
   padding: 8px 16px; border-radius: 10px; font-size: 14px; max-width: 90vw;
   opacity: 0; pointer-events: none; transition: opacity 200ms ease, transform 200ms ease; z-index: 20;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
 #update-banner {
-  position: fixed; left: 50%; bottom: 96px; transform: translate(-50%, 0);
+  position: fixed; left: 50%; bottom: 104px; transform: translate(-50%, 0);
   background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
   padding: 10px 12px; border-radius: 10px; font-size: 14px; max-width: 90vw;
   display: flex; align-items: center; gap: 10px; z-index: 30;
@@ -477,7 +489,7 @@ button.song-card:hover { border-color: var(--accent); }
 // ===== 定数 =====
 const STORAGE_KEY = "ai-journal";
 const SCHEMA_VERSION = 4;
-const APP_BUILD = "2026-12-06.2";   // 設定画面の最下部に表示（更新が届いたかの確認用）
+const APP_BUILD = "2026-12-06.3";   // 設定画面の最下部に表示（更新が届いたかの確認用）
 // 画像は縮小・JPEG圧縮してからIndexedDBへ保存する（localStorageは容量が小さいので本文だけ置く）
 const IMAGE_MAX_DIM = 1280;        // 長辺の上限px（これを超える写真は自動で縮小）
 const IMAGE_JPEG_QUALITY = 0.82;
@@ -2456,9 +2468,9 @@ function renderEntry() {
       </span>
     </div>
     <div class="entry-daynav">
-      <button class="daynav-btn" data-action="prev-entry" ${prevEntry ? "" : "disabled"}>‹ 前の日</button>
+      <button class="daynav-btn" data-action="prev-entry" title="前の日" aria-label="前の日" ${prevEntry ? "" : "disabled"}>‹</button>
       <span class="daynav-date">${esc(displayDate(e.date))}（${esc(e.weekday)}）</span>
-      <button class="daynav-btn" data-action="next-entry" ${nextEntry ? "" : "disabled"}>次の日 ›</button>
+      <button class="daynav-btn" data-action="next-entry" title="次の日" aria-label="次の日" ${nextEntry ? "" : "disabled"}>›</button>
     </div>
     <div class="entry-placebar">
       <button class="place-record-btn" data-action="record-place">${icon("pin", 15)} 現在地を記録</button>
@@ -2742,10 +2754,11 @@ function renderSettings() {
           maxlength="4" autocomplete="one-time-code">
         <button class="ghost" data-action="set-pass">${s.passcodeHash ? "パスワードを変更" : "パスワードを設定"}</button>
         ${s.passcodeHash ? `<button class="ghost" data-action="remove-pass">パスワードを解除</button>` : ""}
-        ${s.passcodeHash && window.PublicKeyCredential ? (bioRec()
+        ${s.passcodeHash ? (window.PublicKeyCredential ? (bioRec()
           ? `<button class="ghost" data-action="bio-disable">顔認証・指紋での解除を無効にする（この端末）</button>`
-          : `<button class="ghost" data-action="bio-enable">顔認証・指紋での解除を有効にする（この端末）</button>`) : ""}
-        <div class="label">※覗き見防止の簡易ロックです（データ自体は暗号化されません）。忘れてもロック画面の「パスワードを忘れた場合」から解除でき、日記は消えません${s.passcodeHash && window.PublicKeyCredential ? "。顔認証（Face ID・Windows Hello・指紋）は端末ごとの設定で、有効にするとロック画面に「顔認証・指紋で開く」ボタンが出ます" : ""}</div>
+          : `<button class="ghost" data-action="bio-enable">顔認証・指紋での解除を有効にする（この端末）</button>`)
+          : `<button class="ghost" disabled style="opacity:.55;cursor:default">このブラウザでは顔認証・指紋認証が使えません（ホーム画面から開くと使える場合があります）</button>`) : ""}
+        <div class="label">※覗き見防止の簡易ロックです（データ自体は暗号化されません）。忘れてもロック画面の「パスワードを忘れた場合」から解除でき、日記は消えません${s.passcodeHash ? "。顔認証（Face ID・Windows Hello・指紋）は端末ごとの設定で、有効にするとロック画面に「顔認証・指紋で開く」ボタンが出ます" : ""}</div>
       </div>
     </div>
     <div class="settings-row">
