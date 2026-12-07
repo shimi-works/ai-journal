@@ -447,6 +447,8 @@ button.ghost:hover { background: var(--surface-2); }
 }
 .cal-cell.has { background: var(--surface); border-color: var(--border); color: var(--text); cursor: pointer; transition: background 180ms ease; }
 .cal-cell.has:hover { background: var(--surface-2); }
+.cal-cell.pick { cursor: pointer; transition: background 180ms ease; }
+.cal-cell.pick:hover { background: var(--surface-2); }
 .cal-cell.today { border-color: var(--accent); }
 .cal-cell .mark { font-size: 16px; line-height: 1.2; }
 .cal-cell .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-top: 4px; }
@@ -570,7 +572,6 @@ button.song-card:hover { border-color: var(--accent); }
 <div id="app"></div>
 <nav id="nav" hidden>
   <button data-action="nav" data-view="list"><span class="ico"></span>ジャーナル</button>
-  <button data-action="nav" data-view="calendar"><span class="ico"></span>カレンダー</button>
   <button data-action="nav" data-view="review"><span class="ico"></span>振り返り</button>
   <button data-action="nav" data-view="graph"><span class="ico"></span>グラフ</button>
   <button data-action="nav" data-view="topics"><span class="ico"></span>ネタ帳</button>
@@ -594,7 +595,7 @@ button.song-card:hover { border-color: var(--accent); }
 // ===== 定数 =====
 const STORAGE_KEY = "ai-journal";
 const SCHEMA_VERSION = 4;
-const APP_BUILD = "2026-12-07.2";   // 設定画面の最下部に表示（更新が届いたかの確認用）
+const APP_BUILD = "2026-12-07.3";   // 設定画面の最下部に表示（更新が届いたかの確認用）
 // 画像は縮小・JPEG圧縮してからIndexedDBへ保存する（localStorageは容量が小さいので本文だけ置く）
 const IMAGE_MAX_DIM = 1280;        // 長辺の上限px（これを超える写真は自動で縮小）
 const IMAGE_JPEG_QUALITY = 0.82;
@@ -674,7 +675,7 @@ const WMO_DESC = {
 // ===== 状態 =====
 const state = {
   data: null,          // 永続データ（storage層で管理）
-  view: "list",        // list | calendar | review | graph | settings | write | entry | search | lock
+  view: "list",        // list | review | graph | settings | write | entry | search | lock
   entryId: null,
   editingId: null,     // 既存日記の編集中はそのID（新規はnull）
   draft: { score: null, mood: null, date: null, title: "", body: "", images: [], song: null },  // write画面の下書き（dateで過去日にさかのぼれる）
@@ -693,7 +694,8 @@ const state = {
   lockShowPass: false, // 顔認証設定時、パスワード入力をあえて出すか
   journalDate: null,   // ジャーナル（週表示）で選択中の日 "YYYY-MM-DD"（nullなら今日）
   weekAnchor: null,    // 週ストリップの表示週の月曜 "YYYY-MM-DD"（nullなら journalDate の週）
-  journalShowAll: false // ジャーナルで全件リスト表示に切り替えたか
+  journalShowAll: false, // ジャーナルで全件リスト表示に切り替えたか
+  journalMode: "week"  // ジャーナルの表示モード "week" | "month"（月カレンダーはジャーナル内に統合）
 };
 
 // ===== storage層 =====
@@ -1980,9 +1982,11 @@ function render() {
     lastRenderedView = state.view;
     if (previewingUrl) stopPreview();
   }
+  // 旧カレンダー画面への参照が残っていたら、ジャーナルの月表示として描く（防御的フォールバック）
+  if (state.view === "calendar") { state.view = "list"; state.journalMode = "month"; }
   const app = document.getElementById("app");
   const views = {
-    list: renderList, calendar: renderCalendar, review: renderReview, graph: renderGraph,
+    list: renderList, review: renderReview, graph: renderGraph,
     settings: renderSettings, write: renderWrite, entry: renderEntry,
     search: renderSearch, lock: renderLock, help: renderHelp, topics: renderTopics
   };
@@ -2138,7 +2142,16 @@ function weekStripHTML() {
   </div>`;
 }
 
-// ジャーナル（週表示）: 週ストリップ＋選択した1日分だけを出す
+// ジャーナルの月/週セグメント（どちらのモードでも同じ場所に出す共通部品）
+function journalSegHTML() {
+  const month = state.journalMode === "month";
+  return `<div class="journal-seg">
+    <button data-action="journal-mode" data-mode="month"${month ? ' class="active" aria-current="true"' : ""}>月</button>
+    <button data-action="journal-mode" data-mode="week"${month ? "" : ' class="active" aria-current="true"'}>週</button>
+  </div>`;
+}
+
+// ジャーナル: 月/週をその場で切り替える（週=週ストリップ＋選択した1日分、月=月カレンダー）
 function renderList() {
   if (state.journalShowAll) return renderListAll();
   if (!state.journalDate) state.journalDate = todayStr();
@@ -2148,13 +2161,11 @@ function renderList() {
     <button class="round-btn" data-action="go-help" title="ヘルプ" aria-label="ヘルプ">${icon("help", 20)}</button>
     <h1>ジャーナル</h1>
     <button class="round-btn" data-action="go-search" title="検索" aria-label="検索">${icon("search", 20)}</button></div>`;
+  const seg = journalSegHTML();
+  if (state.journalMode === "month") return bar + seg + monthGridHTML();
   if (!entries.length) {
-    return `${bar}<div class="empty-note">まだ日記がありません。<br>右下の ${icon("pen", 14)} から最初の1日を書いてみましょう。<br><br>使い方は左上の「${icon("help", 13)} ヘルプ」からいつでも見られます。</div>`;
+    return `${bar}${seg}<div class="empty-note">まだ日記がありません。<br>右下の ${icon("pen", 14)} から最初の1日を書いてみましょう。<br><br>使い方は左上の「${icon("help", 13)} ヘルプ」からいつでも見られます。</div>`;
   }
-  const seg = `<div class="journal-seg">
-    <button data-action="nav" data-view="calendar">月</button>
-    <button class="active" aria-current="true">週</button>
-  </div>`;
   const [, jm, jday] = state.journalDate.split("-").map(Number);
   const jwd = WEEKDAYS[new Date(state.journalDate + "T12:00:00").getDay()];
   const head = `<div class="journal-date-row"><h2>${jm}月${jday}日(${jwd})</h2>
@@ -2239,8 +2250,8 @@ function renderSearch() {
     <div id="searchResults" style="margin-top:16px">${searchResultsHTML()}</div>`;
 }
 
-// --- カレンダー ---
-function renderCalendar() {
+// --- 月カレンダー（ジャーナルの月モードに埋め込むグリッド部品） ---
+function monthGridHTML() {
   if (!state.calMonth) state.calMonth = todayStr().slice(0, 7);
   const [y, m] = state.calMonth.split("-").map(Number);
   const daysInMonth = new Date(y, m, 0).getDate();
@@ -2264,13 +2275,12 @@ function renderCalendar() {
       const mark = avg != null ? `<span class="mark">${moodSVG(Math.round(avg), 17)}</span>` : `<span class="dot"></span>`;
       cells.push(`<button class="cal-cell has${today}" data-action="cal-day" data-date="${date}"><span>${d}</span>${mark}</button>`);
     } else {
-      cells.push(`<span class="cal-cell${today}"><span>${d}</span></span>`);
+      cells.push(`<button class="cal-cell pick${today}" data-action="cal-day" data-date="${date}"><span>${d}</span></button>`);
     }
   }
   const dow = WEEKDAYS.map(w =>
     `<span class="${w === "日" ? "sun" : w === "土" ? "sat" : ""}">${w}</span>`).join("");
   return `
-    <div class="topbar"><span style="width:40px"></span><h1>カレンダー</h1><span style="width:40px"></span></div>
     <div class="card">
       <div class="cal-head">
         <button class="icon-btn" data-action="cal-move" data-delta="-1" aria-label="前の月">‹</button>
@@ -2280,7 +2290,7 @@ function renderCalendar() {
       <div class="cal-dow">${dow}</div>
       <div class="cal-grid">${cells.join("")}</div>
     </div>
-    <div class="empty-note" style="font-size:12.5px">印のある日をタップすると日記が開きます</div>`;
+    <div class="empty-note" style="font-size:12.5px">印のある日をタップすると日記が開きます。印のない日は、その日の週表示に移ります</div>`;
 }
 
 // --- ヘルプ ---
@@ -2319,7 +2329,7 @@ function renderHelp() {
         日記が増えたら「再生成」で書き直せます。</p>
         <p>リストの上に出る<b>「${icon("clock", 13)} 今日のこの日」</b>は、1年前・2年前の同じ日の日記です。</p>`)}
       ${sec("chart", "カレンダー・グラフ・検索", `
-        <p><b>カレンダー</b>: 書いた日に気分の絵文字が付きます。タップでその日の日記へ。</p>
+        <p><b>カレンダー</b>: ジャーナル画面の<b>「月」</b>表示がカレンダーです。書いた日に気分の絵文字が付き、タップでその日の日記へ。印のない日をタップすると、その日の週表示に移ります。</p>
         <p><b>グラフ</b>: 点数と気分の推移。30日/90日/全期間で切替、点にタッチすると日付と値が出ます。</p>
         <p><b>検索</b>: リスト右上の「${icon("search", 13)} 単語検索」。言葉だけでなく<b>日付でも</b>探せます
         （「7月8日」「2026-07-08」「7月」など）。</p>`)}
@@ -2356,7 +2366,7 @@ function renderHelp() {
         <p>※覗き見防止の簡易ロックです（データそのものの暗号化ではありません）。</p>`)}
       ${sec("palette", "見た目を変える", `
         <p>設定から<b>表示モード（ライト/ダーク）・テーマカラー6色・文字サイズ（小/標準/大）・フォント（ゴシック/明朝/丸ゴシック）</b>を変えられます。</p>
-        <p><b>ジャーナル</b>画面では週ストリップで日を切り替えられます（<b>月</b>を押すとカレンダーへ）。日付の横の <b>＋</b> は、その日の日記を開く／書くボタンです。</p>`)}
+        <p><b>ジャーナル</b>画面では週ストリップで日を切り替えられます（<b>月／週</b>ボタンで月カレンダー表示とその場で切り替わります）。日付の横の <b>＋</b> は、その日の日記を開く／書くボタンです。</p>`)}
     </div>`;
 }
 
@@ -3451,9 +3461,12 @@ function toast(msg) {
 }
 
 // ===== イベント =====
-// entryは開いた元の画面（検索・カレンダー等）に戻す。それ以外はリストへ
+// entryは開いた元の画面（検索等）に戻す。それ以外はリストへ。
+// 旧カレンダー由来の entryFrom は、ジャーナル（月モード）に戻すよう読み替える
 function backToList() {
-  state.view = state.view === "entry" && state.entryFrom ? state.entryFrom : "list";
+  let from = state.view === "entry" ? state.entryFrom : null;
+  if (from === "calendar") { state.journalMode = "month"; from = "list"; }
+  state.view = from || "list";
   state.entryId = null;
   render();
 }
@@ -3656,7 +3669,10 @@ document.addEventListener("click", e => {
   const a = el.dataset.action;
   if (a === "nav") {
     if (state.view === "write") { leaveWriteSafely(); if (state.view === "write") return; }
-    state.view = el.dataset.view; state.entryId = null; render();
+    // 旧カレンダータブへの遷移は、ジャーナルの月モードとして受ける
+    if (el.dataset.view === "calendar") { state.view = "list"; state.journalMode = "month"; }
+    else state.view = el.dataset.view;
+    state.entryId = null; render();
   }
   else if (a === "go-write") {
     state.editingId = null;
@@ -3709,6 +3725,13 @@ document.addEventListener("click", e => {
   }
   else if (a === "back") { state.view === "write" ? leaveWriteSafely() : backToList(); }
   else if (a === "open-entry") { state.entryFrom = state.view; state.view = "entry"; state.entryId = el.dataset.id; render(); }
+  else if (a === "journal-mode") {
+    // 月/週はジャーナルの中でその場で切り替える（画面遷移しない）
+    state.journalMode = el.dataset.mode === "month" ? "month" : "week";
+    state.journalShowAll = false;
+    if (state.journalMode === "month" && state.journalDate) state.calMonth = state.journalDate.slice(0, 7);
+    render();
+  }
   else if (a === "journal-day") {
     state.journalDate = el.dataset.date;
     state.weekAnchor = weekStartOf(state.journalDate);
@@ -3782,7 +3805,14 @@ document.addEventListener("click", e => {
   }
   else if (a === "cal-day") {
     const hit = sortedEntries().find(en => en.date === el.dataset.date);
-    if (hit) { state.entryFrom = "calendar"; state.view = "entry"; state.entryId = hit.id; render(); }
+    if (hit) { state.entryFrom = "list"; state.view = "entry"; state.entryId = hit.id; render(); }
+    else {
+      // 印のない日は、その日を選んで週表示に戻る（そのまま＋ボタンで書ける）
+      state.journalDate = el.dataset.date;
+      state.weekAnchor = weekStartOf(state.journalDate);
+      state.journalMode = "week";
+      render();
+    }
   }
   else if (a === "unlock") { tryUnlock(); }
   else if (a === "song-preview") { togglePreview(el.dataset.url); }
@@ -4037,7 +4067,7 @@ document.getElementById("lightbox").addEventListener("click", () => {
 
 // ===== 起動 =====
 // ナビとFABのアイコンを注入（静的HTML側に絵文字を残さない）
-const NAV_ICONS = { list: "list", calendar: "calendar", review: "refresh", graph: "chart", topics: "bulb", settings: "sliders" };
+const NAV_ICONS = { list: "list", review: "refresh", graph: "chart", topics: "bulb", settings: "sliders" };
 for (const b of document.querySelectorAll("#nav button")) {
   b.querySelector(".ico").innerHTML = icon(NAV_ICONS[b.dataset.view], 20);
 }
